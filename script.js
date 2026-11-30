@@ -324,6 +324,49 @@ const components = {
     ]
 };
 
+// Режимы цен. Б/у цена добавляется только при наличии подтверждённого ориентира.
+let priceMode = "new";
+const usedPrices = {
+    // Ориентир агрегатора ThingPrice: RTX 5090 б/у от 550 000 ₽;
+    // это не точная оценка именно версии MSI, поэтому значение помечено как ориентировочное.
+    "Видеокарта|RTX 5090 MSI 32GB": 550000
+};
+
+function getItemPrice(category, item) {
+    if (priceMode === "new") return item[1];
+    return usedPrices[`${category}|${item[0]}`] ?? null;
+}
+
+function formatPrice(price) {
+    return price === null ? "Б/У: нет проверенных данных" : `${price.toLocaleString("ru-RU")} ₽`;
+}
+
+const modeButtons = document.querySelectorAll("[data-price-mode]");
+modeButtons.forEach(button => button.addEventListener("click", () => {
+    priceMode = button.dataset.priceMode;
+    modeButtons.forEach(item => {
+        const active = item === button;
+        item.classList.toggle("active", active);
+        item.setAttribute("aria-pressed", String(active));
+    });
+    const note = document.getElementById("price-mode-note");
+    if (note) note.textContent = priceMode === "new"
+        ? "Цены новых комплектующих — ориентировочные, проверяй наличие и стоимость у продавца."
+        : "Б/У: пока доступны только отдельные проверенные ориентиры. Для остальных моделей цена не указана, чтобы не выдумывать её.";
+    refreshDisplayedPrices();
+}));
+
+function refreshDisplayedPrices() {
+    Object.entries(selects).forEach(([name, select]) => {
+        [...select.options].forEach(option => {
+            const item = components[name][Number(option.value)];
+            option.textContent = `${item[0]} — ${formatPrice(getItemPrice(name, item))}`;
+        });
+        select.dispatchEvent(new Event("change", { bubbles: true }));
+    });
+    calculate();
+}
+
 const parts = document.getElementById("parts");
 
 if (!parts) {
@@ -349,7 +392,7 @@ for (const [name, items] of Object.entries(components)) {
         const option = document.createElement("option");
         option.value = index;
         option.textContent =
-            `${title} — ${price.toLocaleString("ru-RU")} ₽`;
+            `${title} — ${formatPrice(getItemPrice(name, items[index]))}`;
         select.appendChild(option);
     });
 
@@ -423,7 +466,7 @@ function updateMotherboards() {
         const option = document.createElement("option");
         option.value = entry.index;
         option.textContent =
-            `${entry.item[0]} — ${entry.item[1].toLocaleString("ru-RU")} ₽`;
+            `${entry.item[0]} — ${formatPrice(getItemPrice("Материнская плата", entry.item))}`;
 
         motherboard.appendChild(option);
     });
@@ -469,7 +512,8 @@ function calculate() {
         const name = select.dataset.name;
         const item = getSelected(name);
 
-        total += item[1];
+        const currentPrice = getItemPrice(name, item);
+        if (currentPrice !== null) total += currentPrice;
 
         const row = document.createElement("div");
         row.className = "summary-item";
@@ -478,15 +522,15 @@ function calculate() {
         left.textContent = item[0];
 
         const right = document.createElement("strong");
-        right.textContent =
-            item[1].toLocaleString("ru-RU") + " ₽";
+        right.textContent = formatPrice(currentPrice);
 
         row.append(left, right);
         summary.appendChild(row);
     });
 
-    totalElement.textContent =
-        total.toLocaleString("ru-RU") + " ₽";
+    totalElement.textContent = priceMode === "used"
+        ? `Известные цены б/у: ${total.toLocaleString("ru-RU")} ₽ (неполная сумма)`
+        : total.toLocaleString("ru-RU") + " ₽";
 
     showCompatibility();
 }
@@ -510,7 +554,7 @@ document.getElementById("copy").addEventListener("click", async () => {
             const name = select.dataset.name;
             const item = getSelected(name);
 
-            return `${name}: ${item[0]} — ${item[1].toLocaleString("ru-RU")} ₽`;
+            return `${name}: ${item[0]} — ${formatPrice(getItemPrice(name, item))}`;
         })
         .join("\n");
 

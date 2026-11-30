@@ -482,3 +482,9 @@ footer {
 }
 
 .price-note { margin-top: 8px; font-size: 13px; opacity: .78; line-height: 1.45; }
+
+/* Переключатель новых и б/у цен */
+.price-mode { display:flex; gap:10px; margin:14px 0 8px; flex-wrap:wrap; }
+.price-mode-btn { border:1px solid rgba(151,119,255,.55); border-radius:12px; padding:10px 22px; background:#111a2b; color:#e9eaff; cursor:pointer; font-weight:700; }
+.price-mode-btn.active { background:linear-gradient(135deg,#8157ed,#477fe8); border-color:#a88cff; box-shadow:0 0 16px rgba(139,108,255,.25); }
+#price-mode-note { margin-bottom:16px; }

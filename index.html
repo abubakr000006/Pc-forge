@@ -69,7 +69,12 @@
             <div class="section-label">КОНФИГУРАТОР</div>
             <h2>Комплектующие</h2>
             <p>Выбери детали для своей системы</p>
-            <p class="price-note">Цены — ориентировочные рыночные значения на 30.11.2026; перед покупкой проверь цену и наличие у продавца.</p>
+            <p class="price-note">Выбери тип цены. Для б/у показываем только проверенные ориентиры; если данных нет, так и укажем.</p>
+            <div class="price-mode" role="group" aria-label="Тип цены">
+                <button type="button" class="price-mode-btn active" data-price-mode="new" aria-pressed="true">Новые</button>
+                <button type="button" class="price-mode-btn" data-price-mode="used" aria-pressed="false">Б/У</button>
+            </div>
+            <p id="price-mode-note" class="price-note">Цены новых комплектующих — ориентировочные, проверяй наличие и стоимость у продавца.</p>
         </div>
 
         <div id="parts"></div>
