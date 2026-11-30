@@ -480,3 +480,5 @@ footer {
         font-size: 12px;
     }
 }
+
+.price-note { margin-top: 8px; font-size: 13px; opacity: .78; line-height: 1.45; }

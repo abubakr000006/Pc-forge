@@ -98,15 +98,15 @@ const components = {
 
         // NVIDIA RTX 50
         ["RTX 5050 MSI 8GB", 45000],
-        ["RTX 5060 MSI 8GB", 54000],
-        ["RTX 5060 ASUS 8GB", 54000],
+        ["RTX 5060 MSI 8GB", 66330],
+        ["RTX 5060 ASUS 8GB", 66330],
         ["RTX 5060 Ti MSI 8GB", 60000],
-        ["RTX 5060 Ti ASUS 16GB", 90000],
-        ["RTX 5070 MSI 12GB", 105000],
-        ["RTX 5070 ASUS 12GB", 105000],
-        ["RTX 5070 Ti MSI 16GB", 150000],
-        ["RTX 5080 ASUS 16GB", 180000],
-        ["RTX 5090 MSI 32GB", 350000],
+        ["RTX 5060 Ti ASUS 16GB", 98749],
+        ["RTX 5070 MSI 12GB", 127647],
+        ["RTX 5070 ASUS 12GB", 127647],
+        ["RTX 5070 Ti MSI 16GB", 199440],
+        ["RTX 5080 ASUS 16GB", 262600],
+        ["RTX 5090 MSI 32GB", 1074950],
 
         // AMD RX 5000
         ["RX 5500 XT 8GB", 14000],
@@ -136,9 +136,9 @@ const components = {
 
         // AMD RX 9000
         ["RX 9060 XT 8GB", 40000],
-        ["RX 9060 XT 16GB", 50000],
-        ["RX 9070 16GB", 65000],
-        ["RX 9070 XT 16GB", 75000]
+        ["RX 9060 XT 16GB", 82350],
+        ["RX 9070 16GB", 99639],
+        ["RX 9070 XT 16GB", 114303]
     ],
 
     "Материнская плата": [
