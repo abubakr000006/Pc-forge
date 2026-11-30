@@ -9,6 +9,29 @@
     <meta name="description" content="PC FORGE — конфигуратор компьютеров.">
 
     <link rel="stylesheet" href="style.css">
+    <link rel="stylesheet" href="cards.css">
+
+    <style id="pcforge-dark-fix">
+      html, body { background:#090d18 !important; color:#f4f6ff !important; }
+      body { background-image:
+        radial-gradient(ellipse at 15% 0%, rgba(139,108,255,.16), transparent 40%),
+        radial-gradient(ellipse at 90% 15%, rgba(67,223,208,.08), transparent 35%) !important;
+        background-color:#090d18 !important; }
+      .header { background:#0d1220 !important; color:#f4f6ff !important; }
+      .components, .result, .viewer, .part, .pc-specifications,
+      .pc-image-frame, #summary, #total, #compatibility {
+        background-color:#131b2d !important; color:#f4f6ff !important;
+        border-color:rgba(255,255,255,.12) !important;
+      }
+      input, select, textarea {
+        background:#0c1424 !important; color:#f4f6ff !important;
+        border-color:#35415b !important;
+      }
+      option { background:#131b2d !important; color:#f4f6ff !important; }
+      button { color:#fff; }
+      .product-card { background:#111a2b !important; color:#f4f6ff !important; }
+    </style>
+
 </head>
 
 <body>
@@ -111,7 +134,8 @@
 </main>
 
 <script src="script.js"></script>
-<script<script src="pc-preview.js"></script>
+<script src="cards.js"></script>
+<script src="pc-preview.js"></script>
 
 </body>
 </html>

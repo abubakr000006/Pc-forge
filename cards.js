@@ -1,16 +1,9 @@
-/* =====================================
-   PC FORGE — PRODUCT CARDS FIXED
-===================================== */
-
+/* PC FORGE — удобный каталог комплектующих */
 (() => {
     "use strict";
 
     const parts = document.getElementById("parts");
-
-    if (!parts) {
-        console.error("PC FORGE: #parts не найден");
-        return;
-    }
+    if (!parts) return;
 
     const icons = {
         "Процессор": "⚡",
@@ -21,159 +14,121 @@
         "Блок питания": "🔋",
         "Корпус": "🖥️"
     };
-
-    const descriptions = {
-        "Процессор": "CPU / PROCESSOR",
-        "Видеокарта": "GRAPHICS / GPU",
-        "Материнская плата": "MOTHERBOARD",
-        "Оперативная память": "MEMORY / RAM",
-        "SSD": "STORAGE",
-        "Блок питания": "POWER SUPPLY",
-        "Корпус": "PC CASE"
+    const labels = {
+        "Процессор": "ПРОЦЕССОР",
+        "Видеокарта": "ВИДЕОКАРТА",
+        "Материнская плата": "МАТЕРИНСКАЯ ПЛАТА",
+        "Оперативная память": "ОПЕРАТИВНАЯ ПАМЯТЬ",
+        "SSD": "НАКОПИТЕЛЬ",
+        "Блок питания": "БЛОК ПИТАНИЯ",
+        "Корпус": "КОРПУС ПК"
     };
 
-    function getProductData(option) {
+    function getData(option) {
         const text = option.textContent.trim();
         const separator = text.lastIndexOf("—");
-
         return {
-            title: separator !== -1
-                ? text.slice(0, separator).trim()
-                : text,
-            price: separator !== -1
-                ? text.slice(separator + 1).trim()
-                : "Цена неизвестна"
+            title: separator >= 0 ? text.slice(0, separator).trim() : text,
+            price: separator >= 0 ? text.slice(separator + 1).trim() : "Цена не указана"
         };
     }
 
-    function createInterface(part) {
-        if (part.dataset.cardsReady === "true") return;
-
+    function createCatalog(part) {
+        if (part.dataset.catalogReady === "true") return;
         const select = part.querySelector("select");
         if (!select) return;
 
-        const name =
-            select.dataset.name ||
-            part.querySelector("label")?.textContent.trim() ||
-            "Комплектующее";
+        const name = select.dataset.name || part.querySelector("label")?.textContent.trim() || "Комплектующее";
+        part.dataset.catalogReady = "true";
 
-        part.dataset.cardsReady = "true";
+        const toolbar = document.createElement("div");
+        toolbar.className = "product-toolbar";
+        const count = document.createElement("span");
+        count.className = "product-count";
+        const selected = document.createElement("span");
+        selected.className = "product-selected";
+        toolbar.append(count, selected);
 
         const search = document.createElement("input");
         search.className = "product-search";
         search.type = "search";
-        search.placeholder = "⌕ Поиск комплектующих...";
-
-        const toolbar = document.createElement("div");
-        toolbar.className = "product-toolbar";
-
-        const count = document.createElement("span");
-        const selected = document.createElement("span");
-        selected.className = "product-selected";
-
-        toolbar.append(count, selected);
+        search.placeholder = "⌕ Найти комплектующее...";
+        search.setAttribute("aria-label", "Поиск: " + name);
 
         const grid = document.createElement("div");
         grid.className = "product-grid";
 
-        select.classList.add("product-native-select");
+        const toggle = document.createElement("button");
+        toggle.type = "button";
+        toggle.className = "catalog-toggle";
+        let expanded = false;
 
-        // Карточки размещаются после select.
+        select.classList.add("product-native-select");
         select.insertAdjacentElement("afterend", toolbar);
         toolbar.insertAdjacentElement("afterend", search);
         search.insertAdjacentElement("afterend", grid);
+        grid.insertAdjacentElement("afterend", toggle);
 
-        function renderCards() {
-            const query = search.value.toLowerCase().trim();
+        function render() {
+            const query = search.value.toLocaleLowerCase("ru-RU").trim();
+            const options = [...select.options].filter(option =>
+                getData(option).title.toLocaleLowerCase("ru-RU").includes(query)
+            );
+            const shown = (expanded || query) ? options : options.slice(0, 6);
+            grid.replaceChildren();
 
-            grid.innerHTML = "";
-
-            let visible = 0;
-
-            [...select.options].forEach(option => {
-                const data = getProductData(option);
-
-                if (!data.title.toLowerCase().includes(query)) return;
-
-                visible++;
-
+            shown.forEach(option => {
+                const data = getData(option);
+                const active = option.value === select.value;
                 const card = document.createElement("button");
                 card.type = "button";
-                card.className = "product-card";
+                card.className = "product-card" + (active ? " active" : "");
+                card.setAttribute("aria-pressed", String(active));
 
-                const active = option.value === select.value;
-
-                if (active) card.classList.add("active");
-
-                const icon = document.createElement("div");
+                const icon = document.createElement("span");
                 icon.className = "product-icon";
                 icon.textContent = icons[name] || "⚙️";
-
-                const category = document.createElement("div");
+                const category = document.createElement("span");
                 category.className = "product-category";
-                category.textContent = descriptions[name] || "PC COMPONENT";
-
-                const title = document.createElement("div");
+                category.textContent = labels[name] || "КОМПЛЕКТУЮЩЕЕ";
+                const title = document.createElement("span");
                 title.className = "product-title";
                 title.textContent = data.title;
-
-                const footer = document.createElement("div");
+                const footer = document.createElement("span");
                 footer.className = "product-card-footer";
-
                 const price = document.createElement("strong");
                 price.className = "product-price";
                 price.textContent = data.price;
-
                 const badge = document.createElement("span");
                 badge.className = "product-check";
                 badge.textContent = active ? "✓" : "+";
-
                 footer.append(price, badge);
                 card.append(icon, category, title, footer);
-
                 card.addEventListener("click", () => {
                     select.value = option.value;
-
-                    select.dispatchEvent(
-                        new Event("change", { bubbles: true })
-                    );
-
-                    renderCards();
+                    select.dispatchEvent(new Event("change", { bubbles: true }));
+                    render();
                 });
-
                 grid.append(card);
             });
 
-            count.textContent =
-                `Найдено: ${visible} из ${select.options.length}`;
-
+            count.textContent = `Показано ${shown.length} из ${options.length}`;
             const current = select.options[select.selectedIndex];
-
-            selected.textContent = current
-                ? "Выбрано: " + getProductData(current).title
-                : "Ничего не выбрано";
+            selected.textContent = current ? "Выбрано: " + getData(current).title : "Не выбрано";
+            toggle.hidden = Boolean(query) || options.length <= 6;
+            toggle.textContent = expanded ? "Свернуть каталог" : `Показать все модели (${options.length})`;
         }
 
-        search.addEventListener("input", renderCards);
-        select.addEventListener("change", renderCards);
-
-        new MutationObserver(renderCards).observe(select, {
-            childList: true,
-            subtree: true
-        });
-
-        renderCards();
+        search.addEventListener("input", () => { expanded = false; render(); });
+        toggle.addEventListener("click", () => { expanded = !expanded; render(); });
+        select.addEventListener("change", render);
+        new MutationObserver(render).observe(select, { childList: true, subtree: true });
+        render();
     }
 
     function initialize() {
-        parts.querySelectorAll(".part").forEach(createInterface);
+        parts.querySelectorAll(".part").forEach(createCatalog);
     }
-
     initialize();
-
-    new MutationObserver(initialize).observe(parts, {
-        childList: true,
-        subtree: true
-    });
-
+    new MutationObserver(initialize).observe(parts, { childList: true, subtree: true });
 })();
